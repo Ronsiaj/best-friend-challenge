@@ -55,10 +55,6 @@ function JoinRoom() {
 
     return (
         <div className="card" style={{ maxWidth: "500px" }}>
-            <div className="card-header-img">
-                <img src="/assets/lobby.png" alt="Join Lobby" />
-            </div>
-
             <div style={{ textAlign: "center" }}>
                 <span className="badge">CHALLENGER LOBBY 🚀</span>
             </div>

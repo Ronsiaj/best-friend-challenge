@@ -5,12 +5,15 @@ import JoinRoom from "./pages/JoinRoom";
 import AddQuestions from "./pages/AddQuestions";
 import AnswerQuestions from "./pages/AnswerQuestions";
 import ResultPage from "./pages/ResultPage";
+import BackgroundAccents from "./components/BackgroundAccents";
 
 function App() {
   return (
     <BrowserRouter>
-      <div style={{ width: "100%", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-        <nav className="nav">
+      <div style={{ width: "100%", minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative" }}>
+        <BackgroundAccents />
+        
+        <nav className="nav" style={{ position: "relative", zIndex: 10 }}>
           <div className="nav-inner">
             <Link to="/" className="logo">
               <span className="dot"></span> bffchallenge
@@ -21,7 +24,7 @@ function App() {
           </div>
         </nav>
 
-        <div className="page-wrapper">
+        <div className="page-wrapper" style={{ position: "relative", zIndex: 10 }}>
           <Routes>
             <Route path="/" element={<CreateUser />} />
             <Route path="/create-room" element={<CreateRoom />} />

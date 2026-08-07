@@ -39,10 +39,6 @@ function CreateUser() {
 
     return (
         <div className="card" style={{ maxWidth: "500px" }}>
-            <div className="card-header-img">
-                <img src="/assets/landing.png" alt="Quiz Challenge" />
-            </div>
-
             <div style={{ textAlign: "center", marginBottom: "8px" }}>
                 <span className="eyebrow">
                     <svg viewBox="0 0 24 24" fill="none" width="20" height="20" style={{ display: "inline" }}>
