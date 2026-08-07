@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api/api";
 
-// Animated Circular Progress Component (SVG-based)
+// Animated Score Circle + Friendship Bracelet Meter Component
 function AnimatedScoreCircle({ percentage, score, total }) {
     const [animatedPercentage, setAnimatedPercentage] = useState(0);
 
@@ -12,7 +12,7 @@ function AnimatedScoreCircle({ percentage, score, total }) {
         const end = percentage;
         if (start === end) return;
 
-        const duration = 1000; // 1s animation
+        const duration = 1000;
         const stepTime = Math.max(Math.floor(duration / (end || 1)), 8);
         
         const timer = setInterval(() => {
@@ -26,65 +26,72 @@ function AnimatedScoreCircle({ percentage, score, total }) {
         return () => clearInterval(timer);
     }, [percentage]);
 
-    const radius = 60;
+    const radius = 56;
     const circumference = 2 * Math.PI * radius;
     const strokeDashoffset = circumference - (animatedPercentage / 100) * circumference;
+    const beadColors = ['var(--pink)', 'var(--yellow)', 'var(--blue)', 'var(--purple)', 'var(--green)'];
+    const filledBeads = Math.round((animatedPercentage / 100) * 12);
 
     return (
-        <div className="score-container" style={{ position: "relative", width: "180px", height: "180px", margin: "0 auto 24px auto" }}>
-            <svg width="180" height="180" viewBox="0 0 180 180" style={{ transform: "rotate(-90deg)" }}>
-                <defs>
-                    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#ff5733" />
-                        <stop offset="100%" stopColor="#ffbe0b" />
-                    </linearGradient>
-                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#ff5733" floodOpacity="0.3" />
-                    </filter>
-                </defs>
-                {/* 1. Track background */}
-                <circle
-                    cx="90"
-                    cy="90"
-                    r={radius}
-                    fill="transparent"
-                    stroke="#f5f4f0"
-                    strokeWidth="10"
-                />
-                
-                {/* 2. Progress path */}
-                <circle
-                    cx="90"
-                    cy="90"
-                    r={radius}
-                    fill="transparent"
-                    stroke="url(#scoreGradient)"
-                    strokeWidth="10"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={strokeDashoffset}
-                    strokeLinecap="round"
-                    filter="url(#glow)"
-                    style={{ transition: "stroke-dashoffset 0.1s linear" }}
-                />
-            </svg>
-            <div style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                alignItems: "center",
-                pointerEvents: "none"
-            }}>
-                <span style={{ fontFamily: "var(--font-display)", fontSize: "2.4rem", fontWeight: "800", color: "var(--text-primary)", lineHeight: "1" }}>
-                    {animatedPercentage}%
-                </span>
-                <span style={{ fontFamily: "var(--font-body)", fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: "600", textTransform: "uppercase", letterSpacing: "1px", marginTop: "4px" }}>
-                    {score} / {total} Matched
-                </span>
+        <div style={{ textAlign: "center", marginBottom: "20px" }}>
+            <div style={{ position: "relative", width: "160px", height: "160px", margin: "0 auto 16px auto" }}>
+                <svg width="160" height="160" viewBox="0 0 160 160" style={{ transform: "rotate(-90deg)" }}>
+                    <defs>
+                        <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="var(--pink)" />
+                            <stop offset="100%" stopColor="var(--purple)" />
+                        </linearGradient>
+                    </defs>
+                    <circle
+                        cx="80"
+                        cy="80"
+                        r={radius}
+                        fill="transparent"
+                        stroke="var(--paper)"
+                        strokeWidth="10"
+                    />
+                    <circle
+                        cx="80"
+                        cy="80"
+                        r={radius}
+                        fill="transparent"
+                        stroke="url(#scoreGradient)"
+                        strokeWidth="10"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={strokeDashoffset}
+                        strokeLinecap="round"
+                        style={{ transition: "stroke-dashoffset 0.1s linear" }}
+                    />
+                </svg>
+                <div style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    pointerEvents: "none"
+                }}>
+                    <span style={{ fontFamily: "var(--font-display)", fontSize: "2.5rem", fontWeight: "800", color: "var(--ink)", lineHeight: "1" }}>
+                        {animatedPercentage}%
+                    </span>
+                    <span style={{ fontFamily: "var(--font-family)", fontSize: "0.8rem", color: "var(--ink-soft)", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1px", marginTop: "4px" }}>
+                        {score} / {total} Matched
+                    </span>
+                </div>
+            </div>
+
+            <div className="bracelet" style={{ maxWidth: "240px", margin: "0 auto" }}>
+                {[...Array(12)].map((_, i) => (
+                    <span
+                        key={i}
+                        className={`bead ${i < filledBeads ? "filled" : ""}`}
+                        style={{ "--c": beadColors[i % beadColors.length] }}
+                    />
+                ))}
             </div>
         </div>
     );
@@ -178,10 +185,40 @@ function ResultPage() {
         }
     }, [selectedFriend, fetchComparison]);
 
-    const getFeedback = (percentage) => {
-        if (percentage > 70) return "Best Friends 🔥";
-        if (percentage >= 40) return "Pretty Solid 😄";
-        return "You need to talk more 😅";
+    const getFriendshipBadge = (percentage) => {
+        if (percentage >= 90) {
+            return {
+                title: "Ride or Die 💖",
+                range: "90–100%",
+                bg: "var(--pinktint)",
+                color: "var(--pink)",
+                desc: "You've basically merged into one person with two phones. Concerning, but respectable."
+            };
+        } else if (percentage >= 75) {
+            return {
+                title: "Twin Flame ⚡",
+                range: "75–89%",
+                bg: "var(--yellowtint)",
+                color: "#D9A000",
+                desc: "You finish each other's sentences and occasionally your texts arrive at the exact same second."
+            };
+        } else if (percentage >= 50) {
+            return {
+                title: "Opposites Attract 🌓",
+                range: "50–74%",
+                bg: "var(--skytint)",
+                color: "var(--blue)",
+                desc: "You disagree on almost everything except the important part: showing up for each other."
+            };
+        } else {
+            return {
+                title: "New Besties 🌱",
+                range: "Below 50%",
+                bg: "var(--lavender)",
+                color: "var(--purple)",
+                desc: "Plenty left to learn about each other — consider this round one of many!"
+            };
+        }
     };
 
     const handleGoHome = () => {
@@ -205,38 +242,45 @@ function ResultPage() {
     const creatorName = room?.creator?.name || "Creator";
 
     return (
-        <div className="card" style={{ maxWidth: "600px" }}>
+        <div className="card" style={{ maxWidth: "540px" }}>
             <div className="card-header-img">
                 <img src="/assets/results.png" alt="Quiz Results" />
             </div>
-            <span className="badge">SCOREBOARD 🏆</span>
-            <h1>Lobby Results</h1>
+
+            <div style={{ textAlign: "center" }}>
+                <span className="badge">
+                    {challengers.length === 0 ? "WAITING ROOM ⏳" : "SCOREBOARD 🏆"}
+                </span>
+            </div>
+
+            <h1>{challengers.length === 0 ? "Answers Locked! 🔒" : "Challenge Results"}</h1>
 
             {error && (
-                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "600" }}>
+                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "700" }}>
                     {error}
                 </p>
             )}
 
             {room && (
-                <div style={{ textAlign: "center", marginBottom: "25px" }}>
-                    <p className="subtitle" style={{ margin: "5px 0 0 0", fontSize: "0.9rem" }}>
-                        Host: <b>{creatorName}</b> | Code: <b>{roomCode}</b>
+                <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                    <p className="subtitle" style={{ margin: 0, fontSize: "0.95rem" }}>
+                        Host: <span style={{ color: "var(--purple)", fontWeight: "800" }}>{creatorName}</span> | Room Code: <span style={{ fontWeight: "800" }}>{roomCode}</span>
                     </p>
                 </div>
             )}
 
             {challengers.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "20px 0" }}>
+                <div style={{ textAlign: "center", padding: "10px 0" }}>
                     <div className="share-card">
-                        <p className="form-label" style={{ fontSize: "0.8rem" }}>Share Room Code</p>
+                        <div className="tape"></div>
+                        <p className="form-label" style={{ fontSize: "0.85rem", color: "var(--ink-soft)" }}>Room Code</p>
                         <div className="share-code">{roomCode}</div>
-                        <p className="subtitle" style={{ fontSize: "0.85rem", margin: "10px 0 0 0" }}>
-                            Waiting for friends to join and answer! Send them the room code above.
+                        <p className="subtitle" style={{ fontSize: "0.85rem", margin: "8px 0 0 0", color: "var(--ink-soft)" }}>
+                            Waiting for friends to join and submit their guesses!
                         </p>
                     </div>
                     <button className="btn" onClick={fetchRoomDetails}>
-                        🔄 Refresh Board
+                        🔄 Refresh Scoreboard
                     </button>
                 </div>
             ) : (
@@ -252,116 +296,103 @@ function ResultPage() {
                             }}
                         >
                             {challengers.map(c => (
-                                <option key={c.id} value={c.id} style={{ background: "#0b0c16" }}>
+                                <option key={c.id} value={c.id}>
                                     {c.name} {c.id === userId ? "(You)" : ""}
                                 </option>
                             ))}
                         </select>
                     </div>
 
-                    {scoreResult && selectedFriend && (
-                        <div style={{ marginTop: "10px", marginBottom: "25px" }}>
-                            <AnimatedScoreCircle 
-                                percentage={scoreResult.percentage} 
-                                score={scoreResult.score} 
-                                total={scoreResult.total} 
-                            />
+                    {scoreResult && selectedFriend && (() => {
+                        const badgeInfo = getFriendshipBadge(scoreResult.percentage);
+                        return (
+                            <div style={{ marginTop: "10px", marginBottom: "25px" }}>
+                                <AnimatedScoreCircle 
+                                    percentage={scoreResult.percentage} 
+                                    score={scoreResult.score} 
+                                    total={scoreResult.total} 
+                                />
 
-                            <div className="result-feedback">
-                                {getFeedback(scoreResult.percentage)}
+                                {/* Friendship Badge Title Card */}
+                                <div className="friendship-badge" style={{ background: badgeInfo.bg }}>
+                                    <h3 style={{ color: badgeInfo.color }}>{badgeInfo.title}</h3>
+                                </div>
+
+                                <p className="subtitle" style={{ textAlign: "center", fontSize: "0.95rem", marginBottom: "16px" }}>
+                                    <b>{selectedFriend.name}</b> and <b>{creatorName}</b> got <b>{scoreResult.percentage}%</b> compatibility!
+                                </p>
+
+                                <div style={{ textAlign: "center" }}>
+                                    <button 
+                                        className="btn btn-secondary"
+                                        onClick={() => setShowDetails(!showDetails)}
+                                    >
+                                        {showDetails ? "Hide Match Details ↑" : "View Question Details →"}
+                                    </button>
+                                </div>
                             </div>
-
-                            <p className="subtitle" style={{ textAlign: "center", fontSize: "0.9rem", marginBottom: "15px" }}>
-                                <b>{selectedFriend.name}</b> scored {scoreResult.percentage}% compatibility with <b>{creatorName}</b>!
-                            </p>
-
-                            <div style={{ textAlign: "center" }}>
-                                <button 
-                                    className="btn btn-secondary"
-                                    onClick={() => setShowDetails(!showDetails)}
-                                >
-                                    {showDetails ? "Hide Match Details ⬆" : "View Question Details ➡️"}
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                        );
+                    })()}
 
                     {showDetails && scoreResult && selectedFriend && (
-                        <div 
-                            className="share-card" 
-                            style={{ 
-                                background: "var(--card-bg)", 
-                                border: "1px solid var(--input-border)",
-                                boxShadow: "none",
-                                borderRadius: "24px",
-                                padding: "24px",
-                                marginTop: "20px", 
-                                marginBottom: "25px",
-                                textAlign: "left",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "14px"
-                            }}
-                        >
-                            <h3 style={{ margin: "0 0 5px 0", fontSize: "1.1rem", borderBottom: "1px solid var(--input-border)", paddingBottom: "10px", fontFamily: "var(--font-display)" }}>
+                        <div style={{ marginTop: "20px", marginBottom: "25px", display: "flex", flexDirection: "column", gap: "14px" }}>
+                            <h3 style={{ margin: "0 0 5px 0", fontSize: "1.1rem", borderBottom: "1px solid var(--paper-line)", paddingBottom: "10px", textAlign: "left" }}>
                                 Detailed Comparison: {selectedFriend.name} vs {creatorName}
                             </h3>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                                {scoreResult.details && scoreResult.details.map((d, index) => (
-                                    <div 
-                                        key={d.questionId || index} 
-                                        style={{ 
-                                            padding: "16px", 
-                                            borderRadius: "18px", 
-                                            background: d.isMatch ? "rgba(79, 70, 229, 0.05)" : "var(--bg-color)", 
-                                            border: "1px solid transparent",
-                                            borderColor: d.isMatch ? "rgba(79, 70, 229, 0.15)" : "var(--input-border)"
-                                        }}
-                                    >
-                                        <p style={{ margin: "0 0 8px 0", fontWeight: "700", fontSize: "0.95rem", color: "var(--text-primary)", lineHeight: "1.4", fontFamily: "var(--font-display)" }}>
-                                            {index + 1}. {d.questionText}
-                                        </p>
-                                        <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "0.88rem", color: "var(--text-muted)", paddingLeft: "5px", fontFamily: "var(--font-body)" }}>
-                                            <div>• <b>{creatorName}'s Answer:</b> <span style={{ color: "var(--text-primary)" }}>"{d.user1Answer}"</span></div>
-                                            <div>• <b>{selectedFriend.name}'s Guess:</b> <span style={{ color: "var(--text-primary)" }}>"{d.user2Answer}"</span></div>
-                                        </div>
-                                        <div style={{ marginTop: "12px", fontSize: "0.85rem", fontWeight: "700", color: d.isMatch ? "#4f46e5" : "var(--text-muted)", display: "flex", alignItems: "center", gap: "4px", fontFamily: "var(--font-display)" }}>
-                                            {d.isMatch ? "✓ Matched! +1 Point" : "✗ Mismatched"}
-                                        </div>
+
+                            {scoreResult.details && scoreResult.details.map((d, index) => (
+                                <div key={d.questionId || index} className="note">
+                                    <div className="note-fold"></div>
+                                    <p style={{ margin: "0 0 8px 0", fontWeight: "800", fontSize: "1rem", color: "var(--ink)", lineHeight: "1.3", fontFamily: "'Baloo 2', sans-serif" }}>
+                                        {index + 1}. {d.questionText}
+                                    </p>
+                                    <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "0.9rem", color: "var(--ink-soft)", fontWeight: "600" }}>
+                                        <div>• <b>{creatorName}'s Answer:</b> <span style={{ color: "var(--ink)" }}>"{d.user1Answer}"</span></div>
+                                        <div>• <b>{selectedFriend.name}'s Guess:</b> <span style={{ color: "var(--ink)" }}>"{d.user2Answer}"</span></div>
                                     </div>
-                                ))}
-                            </div>
+                                    <div style={{ marginTop: "10px", fontSize: "0.88rem", fontWeight: "800", color: d.isMatch ? "var(--green)" : "var(--error)", display: "flex", alignItems: "center", gap: "4px" }}>
+                                        {d.isMatch ? "✓ Matched! +1 Point" : "✕ Mismatched"}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     )}
 
-                    <div className="participant-list" style={{ border: "1px solid var(--input-border)", borderRadius: "24px", boxShadow: "none", background: "none" }}>
-                        <p className="form-label" style={{ fontSize: "0.75rem", marginBottom: "8px", color: "var(--text-muted)" }}>
-                            All Challenger Score Cards ({challengers.length})
+                    <div style={{ background: "var(--paper)", borderRadius: "20px", padding: "18px", marginBottom: "20px" }}>
+                        <p className="form-label" style={{ fontSize: "0.8rem", marginBottom: "10px", color: "var(--ink-soft)" }}>
+                            All Challengers ({challengers.length})
                         </p>
-                        {challengers.map(c => (
-                            <div
-                                key={c.id}
-                                className="participant-item"
-                                style={{
-                                    cursor: "pointer",
-                                    fontWeight: selectedFriend?.id === c.id ? "700" : "500",
-                                    color: selectedFriend?.id === c.id ? "var(--accent-coral)" : "var(--text-primary)",
-                                    borderBottom: "1px solid var(--input-border)"
-                                }}
-                                onClick={() => {
-                                    setSelectedFriend(c);
-                                    setShowDetails(true);
-                                }}
-                            >
-                                <span>👤 {c.name} {c.id === userId ? "(You)" : ""}</span>
-                                <span style={{ fontSize: "0.8rem", color: selectedFriend?.id === c.id ? "var(--accent-coral)" : "var(--text-muted)" }}>View Details ➡️</span>
-                            </div>
-                        ))}
+                        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                            {challengers.map(c => (
+                                <div
+                                    key={c.id}
+                                    style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        padding: "10px 14px",
+                                        borderRadius: "12px",
+                                        background: selectedFriend?.id === c.id ? "#ffffff" : "transparent",
+                                        border: selectedFriend?.id === c.id ? "2px solid var(--purple)" : "1px solid transparent",
+                                        cursor: "pointer",
+                                        fontWeight: "700",
+                                        fontSize: "0.95rem"
+                                    }}
+                                    onClick={() => {
+                                        setSelectedFriend(c);
+                                        setShowDetails(true);
+                                    }}
+                                >
+                                    <span>👤 {c.name} {c.id === userId ? "(You)" : ""}</span>
+                                    <span style={{ fontSize: "0.85rem", color: "var(--purple)" }}>View Details →</span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             )}
 
-            <button className="btn btn-secondary" onClick={handleGoHome} style={{ marginTop: "10px" }}>
+            <button className="btn btn-secondary" onClick={handleGoHome} style={{ marginTop: "6px" }}>
                 Return Home 🏡
             </button>
         </div>

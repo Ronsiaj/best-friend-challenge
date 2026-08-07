@@ -54,18 +54,22 @@ function JoinRoom() {
     };
 
     return (
-        <div className="card">
+        <div className="card" style={{ maxWidth: "500px" }}>
             <div className="card-header-img">
                 <img src="/assets/lobby.png" alt="Join Lobby" />
             </div>
-            <span className="badge">CHALLENGER LOBBY 🚀</span>
-            <h1>Enter Room</h1>
+
+            <div style={{ textAlign: "center" }}>
+                <span className="badge">CHALLENGER LOBBY 🚀</span>
+            </div>
+
+            <h1>Enter Challenge Room</h1>
             <p className="subtitle">
-                Enter your nickname and the room code shared by your friend to join the quiz!
+                Enter your nickname and the room code shared by your friend to start!
             </p>
 
             {error && (
-                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "600" }}>
+                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "700" }}>
                     {error}
                 </p>
             )}
@@ -98,16 +102,16 @@ function JoinRoom() {
                         }}
                         disabled={loading}
                         required
-                        style={{ letterSpacing: "3px", textAlign: "center", fontWeight: "bold", fontFamily: "'Sora', monospace" }}
+                        style={{ letterSpacing: "4px", textAlign: "center", fontWeight: "800", fontFamily: "'Baloo 2', monospace", fontSize: "1.2rem" }}
                     />
                 </div>
 
                 <button type="submit" className="btn" disabled={loading}>
-                    {loading ? "Connecting..." : "Join & Start Quiz ➡️"}
+                    {loading ? "Connecting..." : "Join & Start Quiz →"}
                 </button>
             </form>
 
-            <button className="btn btn-secondary" onClick={() => navigate("/")} disabled={loading}>
+            <button className="btn btn-secondary" onClick={() => navigate("/")} disabled={loading} style={{ marginTop: "14px" }}>
                 Go Back Home
             </button>
         </div>

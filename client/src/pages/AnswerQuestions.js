@@ -7,10 +7,11 @@ function AnswerQuestions() {
     const [roomId, setRoomId] = useState(null);
     const [roomCode, setRoomCode] = useState("");
     const [userName, setUserName] = useState("");
+    const [creatorName, setCreatorName] = useState("");
     const [role, setRole] = useState(""); // "creator" | "challenger"
-
     const [questions, setQuestions] = useState([]);
     const [answers, setAnswers] = useState({}); // Stores answers keyed by questionId: { [qId]: answerText }
+    const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
@@ -34,12 +35,19 @@ function AnswerQuestions() {
         setUserName(storedUserName || "Guest");
         setRole(storedRole || "creator");
 
-        // Fetch questions using GET /api/questions/:roomId
-        const fetchQuestions = async () => {
+        // Fetch questions and room details
+        const fetchData = async () => {
             setLoading(true);
             try {
-                const res = await API.get(`/questions/${storedRoomId}`);
-                setQuestions(res.data.questions || []);
+                const qRes = await API.get(`/questions/${storedRoomId}`);
+                setQuestions(qRes.data.questions || []);
+
+                if (storedRoomCode) {
+                    const rRes = await API.get(`/rooms/${storedRoomCode}`);
+                    if (rRes.data.room?.creator?.name) {
+                        setCreatorName(rRes.data.room.creator.name);
+                    }
+                }
             } catch (err) {
                 console.error(err);
                 setError("Failed to fetch questions for this room.");
@@ -48,7 +56,7 @@ function AnswerQuestions() {
             }
         };
 
-        fetchQuestions();
+        fetchData();
     }, [navigate]);
 
     const handleInputChange = (questionId, text) => {
@@ -118,77 +126,110 @@ function AnswerQuestions() {
         );
     }
 
+    const currentQuestion = questions[currentIndex];
+
+    const handleFormSubmit = (e) => {
+        e.preventDefault();
+        if (currentIndex < questions.length - 1) {
+            if (!answers[currentQuestion.id] || !answers[currentQuestion.id].trim()) {
+                setError("Please type an answer before continuing!");
+                return;
+            }
+            setCurrentIndex(currentIndex + 1);
+        } else {
+            handleSubmit(e);
+        }
+    };
+
     return (
-        <div className="card" style={{ maxWidth: "600px" }}>
-            <div className="card-header-img">
-                <img src="/assets/quiz.png" alt="Answering Quiz" />
+        <div className="card" style={{ maxWidth: "480px" }}>
+            {/* Segmented Phone Progress Bar */}
+            <div className="phone-progress">
+                {questions.map((_, idx) => (
+                    <span
+                        key={idx}
+                        className={idx < currentIndex ? "done" : idx === currentIndex ? "active" : ""}
+                    />
+                ))}
             </div>
-            <span className="badge">
-                {role === "creator" ? "Lobby Host 👑" : "Challenger ⚡"}
-            </span>
-            <h1>Lock Your Answers</h1>
-            <p className="subtitle">
+
+            <div style={{ textAlign: "center" }}>
+                <span className="badge">
+                    Question {currentIndex + 1} of {questions.length}
+                </span>
+            </div>
+
+            <h1 style={{ fontSize: "1.8rem", textAlign: "center" }}>
+                {role === "creator" ? "Lock Your Answer" : "Guess the Answer"}
+            </h1>
+            <p className="subtitle" style={{ fontSize: "0.9rem", marginBottom: "16px" }}>
                 {role === "creator"
-                    ? "Provide the ground-truth answers for your challenge questions."
-                    : `Try to match what ${userName} answered for each question below!`
+                    ? "Provide your true answer for this question."
+                    : `What do you think ${creatorName || "your best friend"} answered?`
                 }
             </p>
 
             {error && (
-                <p style={{ color: "var(--error)", fontSize: "0.95rem", textAlign: "center", marginBottom: "20px", fontWeight: "600" }}>
+                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "16px", fontWeight: "700" }}>
                     {error}
                 </p>
             )}
 
-            <form onSubmit={handleSubmit}>
-                <div style={{ display: "flex", flexDirection: "column", gap: "18px", marginBottom: "25px" }}>
-                    {questions.map((q, idx) => (
-                        <div
-                            key={q.id}
-                            className="share-card"
-                            style={{
-                                background: "var(--card-bg)",
-                                border: "1px solid var(--input-border)",
-                                boxShadow: "none",
-                                borderRadius: "24px",
-                                padding: "24px",
-                                textAlign: "left",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "10px",
-                                margin: 0
-                            }}
-                        >
-                            <span style={{ fontSize: "0.75rem", fontWeight: "800", color: "var(--accent-coral)", textTransform: "uppercase", letterSpacing: "0.05em", fontFamily: "var(--font-display)" }}>
-                                Question {idx + 1} of {questions.length}
-                            </span>
-                            <p style={{ fontSize: "1.05rem", fontWeight: "700", margin: 0, color: "var(--text-primary)", lineHeight: "1.4", fontFamily: "var(--font-display)" }}>
-                                {q.questionText}
-                            </p>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                                <input
-                                    type="text"
-                                    placeholder="Type your answer here..."
-                                    value={answers[q.id] || ""}
-                                    onChange={(e) => handleInputChange(q.id, e.target.value)}
-                                    disabled={submitting}
-                                    required
-                                    style={{
-                                        marginTop: "8px",
-                                        background: "var(--input-bg)"
-                                    }}
-                                />
-                                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", opacity: 0.8, marginTop: "4px", display: "inline-block", fontFamily: "var(--font-body)" }}>
-                                    Lock your answer 🔒
-                                </span>
-                            </div>
-                        </div>
-                    ))}
+            <form onSubmit={handleFormSubmit}>
+                <div className="form-group" style={{ textAlign: "left" }}>
+                    <p style={{ fontFamily: "'Baloo 2', sans-serif", fontSize: "1.25rem", fontWeight: "700", color: "var(--ink)", marginBottom: "16px", lineHeight: "1.3" }}>
+                        {currentQuestion.questionText}
+                    </p>
+                    
+                    <input
+                        type="text"
+                        placeholder="Type your answer here..."
+                        value={answers[currentQuestion.id] || ""}
+                        onChange={(e) => handleInputChange(currentQuestion.id, e.target.value)}
+                        disabled={submitting}
+                        required
+                        autoFocus
+                    />
                 </div>
 
-                <button type="submit" className="btn" disabled={submitting}>
-                    {submitting ? "Locking in..." : "Submit All Answers 🚀"}
-                </button>
+                <div style={{ display: "flex", gap: "12px", marginTop: "20px" }}>
+                    {currentIndex > 0 && (
+                        <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => {
+                                setError("");
+                                setCurrentIndex(currentIndex - 1);
+                            }}
+                            disabled={submitting}
+                            style={{ flex: 1, marginTop: 0 }}
+                        >
+                            Back
+                        </button>
+                    )}
+                    
+                    {currentIndex < questions.length - 1 ? (
+                        <button
+                            type="button"
+                            className="btn"
+                            onClick={() => {
+                                if (!answers[currentQuestion.id] || !answers[currentQuestion.id].trim()) {
+                                    setError("Please type an answer before continuing!");
+                                    return;
+                                }
+                                setError("");
+                                setCurrentIndex(currentIndex + 1);
+                            }}
+                            style={{ flex: 2 }}
+                        >
+                            Next Question →
+                        </button>
+                    ) : (
+                        <button type="submit" className="btn" disabled={submitting} style={{ flex: 2 }}>
+                            {submitting ? "Locking in..." : "Submit Answers →"}
+                        </button>
+                    )}
+                </div>
             </form>
         </div>
     );

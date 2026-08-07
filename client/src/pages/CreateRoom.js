@@ -42,26 +42,30 @@ function CreateRoom() {
     };
 
     return (
-        <div className="card">
+        <div className="card" style={{ maxWidth: "500px" }}>
             <div className="card-header-img">
                 <img src="/assets/lobby.png" alt="Setup Lobby" />
             </div>
-            <span className="badge">STEP 2: CREATE ROOM 🏰</span>
-            <h1>Lobby Setup</h1>
+
+            <div style={{ textAlign: "center" }}>
+                <span className="badge">STEP 01 OF 03 👑</span>
+            </div>
+
+            <h1>Create Challenge Room</h1>
             <p className="subtitle">
-                Welcome, <b>{userName}</b>! Setup your game lobby and prepare your questionnaire.
+                Hey <span style={{ color: "var(--purple)", fontWeight: "800" }}>{userName}</span>! Setup your challenge room and invite your best friend.
             </p>
 
             {error && (
-                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "600" }}>
+                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "700" }}>
                     {error}
                 </p>
             )}
 
             {!roomCode ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <button className="btn" onClick={handleCreateRoom} disabled={loading}>
-                        {loading ? "Creating Lobby..." : "Generate Challenge Room ⚡"}
+                        {loading ? "Creating Lobby..." : "Generate Room Code ⚡"}
                     </button>
                     <button className="btn btn-secondary" onClick={() => navigate("/")} disabled={loading}>
                         Go Back
@@ -70,10 +74,11 @@ function CreateRoom() {
             ) : (
                 <div style={{ textAlign: "center" }}>
                     <div className="share-card">
-                        <p className="form-label" style={{ fontSize: "0.85rem" }}>Lobby Code</p>
+                        <div className="tape"></div>
+                        <p className="form-label" style={{ fontSize: "0.85rem", color: "var(--ink-soft)" }}>Your Room Code</p>
                         <div className="share-code">{roomCode}</div>
-                        <p className="subtitle" style={{ fontSize: "0.85rem", margin: "10px 0 0 0", color: "var(--text-secondary)" }}>
-                            Keep this code handy! Your friends will need it to join your challenge.
+                        <p className="subtitle" style={{ fontSize: "0.85rem", margin: "8px 0 0 0", color: "var(--ink-soft)" }}>
+                            Send this code to your friend. They'll enter it on their phone to join!
                         </p>
                     </div>
 
@@ -81,7 +86,7 @@ function CreateRoom() {
                         className="btn"
                         onClick={() => navigate("/add-questions")}
                     >
-                        Configure Questions ➡️
+                        Configure Questions →
                     </button>
                 </div>
             )}

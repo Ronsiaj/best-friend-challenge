@@ -79,50 +79,59 @@ function AddQuestions() {
 
     if (isSubmitted) {
         return (
-            <div className="card">
+            <div className="card" style={{ maxWidth: "500px" }}>
                 <div className="card-header-img">
                     <img src="/assets/lobby.png" alt="Setup Complete" />
                 </div>
-                <span className="badge">SETUP COMPLETE! 🎉</span>
-                <h1>All Set!</h1>
+
+                <div style={{ textAlign: "center" }}>
+                    <span className="badge">SETUP COMPLETE 🎉</span>
+                </div>
+
+                <h1>Questions Locked In!</h1>
                 <p className="subtitle">
-                    Your challenge questions have been locked in. Now, prepare your answers!
+                    Now, provide your true answers so your friends can try matching them!
                 </p>
 
                 <div className="share-card">
-                    <p className="form-label" style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>Your Challenge Code</p>
+                    <div className="tape"></div>
+                    <p className="form-label" style={{ fontSize: "0.85rem", color: "var(--ink-soft)" }}>Challenge Room Code</p>
                     <div className="share-code">{roomCode}</div>
-                    <p className="subtitle" style={{ fontSize: "0.85rem", margin: "10px 0 0 0" }}>
-                        Give this code to your friends so they can join and challenge you!
+                    <p className="subtitle" style={{ fontSize: "0.85rem", margin: "8px 0 0 0", color: "var(--ink-soft)" }}>
+                        Share this code with your besties so they can join!
                     </p>
                 </div>
 
                 <button className="btn" onClick={handleStartQuiz}>
-                    Start Answering ➡️
+                    Lock Your Answers →
                 </button>
             </div>
         );
     }
 
     return (
-        <div className="card" style={{ maxWidth: "580px" }}>
+        <div className="card" style={{ maxWidth: "520px" }}>
             <div className="card-header-img">
                 <img src="/assets/quiz.png" alt="Quiz Setup" />
             </div>
-            <span className="badge">Step 3: Setup Quiz Questions 📝</span>
-            <h1>Quiz Questions</h1>
+
+            <div style={{ textAlign: "center" }}>
+                <span className="badge">STEP 02 OF 03 📝</span>
+            </div>
+
+            <h1>Add Questions</h1>
             <p className="subtitle" style={{ marginBottom: "20px" }}>
-                Add custom questions to challenge your friends, or seed defaults to start quickly!
+                Write custom questions for your bestie, or tap default questions to fill your list!
             </p>
 
             {error && (
-                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "600" }}>
+                <p style={{ color: "var(--error)", fontSize: "0.9rem", textAlign: "center", marginBottom: "15px", fontWeight: "700" }}>
                     {error}
                 </p>
             )}
 
             <form onSubmit={handleAddToList} className="form-group" style={{ marginBottom: "20px" }}>
-                <label className="form-label">Add a Question</label>
+                <label className="form-label">Add a Custom Question</label>
                 <div style={{ display: "flex", gap: "10px" }}>
                     <input
                         type="text"
@@ -141,32 +150,34 @@ function AddQuestions() {
                         ＋ Add
                     </button>
                 </div>
-                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "10px" }}>
+                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "12px" }}>
                     <button
                         type="button"
                         className="btn btn-secondary"
                         onClick={handleSeedDefaults}
-                        style={{ margin: 0, width: "auto", padding: "8px 16px", fontSize: "0.85rem" }}
+                        style={{ margin: 0, width: "auto", padding: "8px 18px", fontSize: "0.88rem" }}
                         disabled={loading}
                     >
-                        ✨ Add Default Questions
+                        ✨ Fill Default Questions
                     </button>
                 </div>
             </form>
 
-            <h3 style={{ fontFamily: "var(--font-display)", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-primary)", marginBottom: "12px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                Questions list ({questionsList.length})
+            <h3 style={{ fontFamily: "'Baloo 2', sans-serif", fontSize: "0.95rem", fontWeight: "700", color: "var(--ink)", marginBottom: "12px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                Questions ({questionsList.length})
             </h3>
 
             <div className="question-list">
                 {questionsList.length === 0 ? (
-                    <p style={{ textAlign: "center", color: "var(--text-muted)", opacity: 0.8, padding: "30px 0", fontSize: "0.95rem", fontFamily: "var(--font-body)" }}>
-                        Your list is empty. Type a question or click "Add Default Questions"!
+                    <p style={{ textAlign: "center", color: "var(--ink-soft)", opacity: 0.8, padding: "24px 0", fontSize: "0.95rem" }}>
+                        Your list is empty. Type a question or tap "Fill Default Questions"!
                     </p>
                 ) : (
                     questionsList.map((q, idx) => (
                         <div key={idx} className="question-item">
-                            <span style={{ fontWeight: "500", paddingRight: "10px", lineHeight: "1.4" }}>{q}</span>
+                            <span style={{ fontWeight: "700", paddingRight: "10px", lineHeight: "1.4" }}>
+                                {idx + 1}. {q}
+                            </span>
                             <button
                                 type="button"
                                 onClick={() => handleRemoveFromList(idx)}
@@ -194,7 +205,7 @@ function AddQuestions() {
                     onClick={handleSubmitAll}
                     disabled={loading || questionsList.length === 0}
                 >
-                    {loading ? "Registering Questions..." : "Submit Questionnaire 🚀"}
+                    {loading ? "Saving Questions..." : "Submit Questions →"}
                 </button>
                 <button className="btn btn-secondary" onClick={() => navigate("/create-room")} disabled={loading}>
                     Go Back
